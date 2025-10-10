@@ -21,6 +21,71 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
+    // Theme toggle functionality
+    const themeToggleButton = document.getElementById('theme-toggle');
+    const themeToggleIcon = themeToggleButton ? themeToggleButton.querySelector('.theme-toggle__icon') : null;
+    const themeToggleText = themeToggleButton ? themeToggleButton.querySelector('.theme-toggle__text') : null;
+    const prefersDarkScheme = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+    function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.body.classList.toggle('dark-mode', isDark);
+
+        if (themeToggleButton) {
+            themeToggleButton.setAttribute('aria-pressed', String(isDark));
+            themeToggleButton.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        }
+
+        if (themeToggleIcon) {
+            themeToggleIcon.textContent = isDark ? '🌞' : '🌙';
+        }
+
+        if (themeToggleText) {
+            themeToggleText.textContent = isDark ? 'Light' : 'Dark';
+        }
+    }
+
+    function getStoredTheme() {
+        try {
+            return localStorage.getItem('theme');
+        } catch (error) {
+            return null;
+        }
+    }
+
+    let currentTheme = getStoredTheme() || (prefersDarkScheme && prefersDarkScheme.matches ? 'dark' : 'light');
+    applyTheme(currentTheme);
+
+    if (themeToggleButton) {
+        themeToggleButton.addEventListener('click', function() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            applyTheme(currentTheme);
+
+            try {
+                localStorage.setItem('theme', currentTheme);
+            } catch (error) {
+                // If localStorage is unavailable, silently ignore
+            }
+        });
+    }
+
+    if (prefersDarkScheme) {
+        const handleSchemeChange = function(event) {
+            const savedTheme = getStoredTheme();
+
+            if (!savedTheme) {
+                currentTheme = event.matches ? 'dark' : 'light';
+                applyTheme(currentTheme);
+            }
+        };
+
+        if (typeof prefersDarkScheme.addEventListener === 'function') {
+            prefersDarkScheme.addEventListener('change', handleSchemeChange);
+        } else if (typeof prefersDarkScheme.addListener === 'function') {
+            prefersDarkScheme.addListener(handleSchemeChange);
+        }
+    }
+
     // Enhanced skill item interactions
     const skillItems = document.querySelectorAll('.skill-item');
     
